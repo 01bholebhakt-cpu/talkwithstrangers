@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional-grade, privacy-first image compressor. Compress JPG, PNG, and WebP 100% in your browser. No server uploads, total privacy, ultra-fast.">
+    <meta name="keywords" content="image compressor, bulk image compression, privacy-first tool, client-side image optimizer, webp converter">
+    <title>OptiPress | High-Performance Image Optimizer</title>
+    
+    <!-- SEO & Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #2dd4bf;
+            --danger: #ef4444;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, system-ui, sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        section { padding: 80px 0; }
+
+        /* Ad Slots */
+        .ad-top { width: 728px; height: 90px; background: var(--glass); margin: 20px auto; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; color: var(--text-dim); text-transform: uppercase; }
+        .ad-mobile { display: none; width: 320px; height: 50px; background: var(--glass); margin: 10px auto; border: 1px dashed var(--border); font-size: 10px; color: var(--text-dim); }
+
+        /* Hero Section */
+        .hero { text-align: center; padding-top: 100px; }
+        .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; margin-bottom: 20px; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.2rem; color: var(--text-dim); max-width: 600px; margin: 0 auto 40px; }
+
+        /* Main Tool Container */
+        .tool-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        /* Dropzone */
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.01);
+        }
+        .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: rgba(99, 102, 241, 0.05); }
+        .dropzone svg { width: 48px; height: 48px; margin-bottom: 15px; stroke: var(--primary); }
+        #fileInput { display: none; }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .control-group label { display: block; margin-bottom: 12px; font-weight: 500; color: var(--text-dim); font-size: 0.9rem; }
+        
+        input[type="range"] {
+            width: 100%; height: 6px; background: var(--border); border-radius: 5px; appearance: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; background: var(--primary); border-radius: 50%; }
+
+        .presets { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-sm {
+            flex: 1; padding: 8px; background: var(--glass); border: 1px solid var(--border); color: white; border-radius: 8px; cursor: pointer; font-size: 0.8rem; transition: 0.2s;
+        }
+        .btn-sm:hover { background: var(--primary); border-color: var(--primary); }
+
+        .toggle-container { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .toggle-container input { display: none; }
+        .slider-box { width: 40px; height: 20px; background: #334155; border-radius: 20px; position: relative; transition: 0.3s; }
+        .slider-box:before { content: ""; position: absolute; width: 14px; height: 14px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: 0.3s; }
+        input:checked + .slider-box { background: var(--primary); }
+        input:checked + .slider-box:before { left: 23px; }
+
+        /* File List Area */
+        .file-list { margin-top: 40px; display: flex; flex-direction: column; gap: 15px; }
+        .file-item {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .file-preview { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: #000; }
+        .file-info { flex: 1; }
+        .file-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+        .file-meta { font-size: 0.8rem; color: var(--text-dim); }
+        .file-stats { display: flex; align-items: center; gap: 15px; }
+        .stat-badge { padding: 4px 8px; background: rgba(45, 212, 191, 0.1); color: var(--accent); border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+
+        .btn-download {
+            background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; font-size: 0.9rem;
+        }
+        .btn-download:hover { background: var(--primary-hover); }
+
+        /* Global Action */
+        .batch-actions { margin-top: 30px; text-align: center; display: none; }
+        .btn-main { background: var(--primary); color: white; border: none; padding: 16px 40px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4); }
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4); }
+
+        /* How It Works & FAQ */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 40px; }
+        .info-card { padding: 30px; background: var(--glass); border-radius: 20px; border: 1px solid var(--border); }
+        .info-card h3 { margin-bottom: 15px; color: var(--accent); }
+
+        footer { text-align: center; padding: 40px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.9rem; }
+        .footer-links { margin-top: 10px; }
+        .footer-links a { color: var(--text-dim); margin: 0 10px; text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .ad-top { display: none; }
+            .ad-mobile { display: flex; align-items: center; justify-content: center; }
+            .hero h1 { font-size: 2.2rem; }
+            .tool-card { padding: 20px; }
+            .file-item { flex-wrap: wrap; }
+            .file-stats { width: 100%; justify-content: space-between; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Top Ad Slot -->
+        <div class="ad-top">Ad Placement (728x90)</div>
+        <div class="ad-mobile">Mobile Ad (320x50)</div>
+
+        <section class="hero">
+            <h1>Optimize Images Instantly</h1>
+            <p>High-performance, privacy-first compression. No files leave your device. 100% client-side processing.</p>
+            
+            <div class="tool-card">
+                <div class="dropzone" id="dropzone">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    <h2>Drop images here or click to browse</h2>
+                    <p style="margin-top:10px; color: var(--text-dim)">Supports JPG, PNG, WebP (Max 20MB per file)</p>
+                    <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Compression Quality: <span id="qualityVal">80</span>%</label>
+                        <input type="range" id="qualityRange" min="10" max="100" value="80">
+                        <div class="presets">
+                            <button class="btn-sm" onclick="setQuality(30)">Low</button>
+                            <button class="btn-sm" onclick="setQuality(75)">Medium</button>
+                            <button class="btn-sm" onclick="setQuality(95)">High</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label>Output Format</label>
+                        <label class="toggle-container">
+                            <input type="checkbox" id="webpToggle">
+                            <div class="slider-box"></div>
+                            <span>Convert to WebP</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="batch-actions" id="batchActions">
+                    <button class="btn-main" onclick="processAll()">Compress All Images</button>
+                </div>
+
+                <div class="file-list" id="fileList">
+                    <!-- Files will appear here -->
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2 style="text-align:center; margin-bottom: 40px;">Why Choose OptiPress?</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🔒 Privacy First</h3>
+                    <p>Your photos are processed entirely in your browser. They are never uploaded to any server. Perfect for sensitive documents.</p>
+                </div>
+                <div class="info-card">
+                    <h3>⚡ Blazing Fast</h3>
+                    <p>Powered by the Canvas API, we use your device's local processing power to optimize images in milliseconds.</p>
+                </div>
+                <div class="info-card">
+                    <h3>💎 High Quality</h3>
+                    <p>Smart compression algorithms reduce file size while maintaining visual fidelity and retaining aspect ratios.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq">
+            <h2 style="text-align:center; margin-bottom: 40px;">Frequently Asked Questions</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>What formats are supported?</h3>
+                    <p>We support JPG, PNG, and WebP. You can also convert any uploaded image into the modern WebP format for better web performance.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Is there a file limit?</h3>
+                    <p>There is no total limit. However, for extreme stability on mobile devices, we recommend batches of up to 20 images at once.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 OptiPress Image Optimizer. Global, Fast, Private.</p>
+        <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Contact</a>
+        </div>
+    </footer>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const qualityRange = document.getElementById('qualityRange');
+        const qualityVal = document.getElementById('qualityVal');
+        const webpToggle = document.getElementById('webpToggle');
+        const batchActions = document.getElementById('batchActions');
+
+        let queue = [];
+
+        // UI Events
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+        
+        qualityRange.addEventListener('input', (e) => {
+            qualityVal.innerText = e.target.value;
+        });
+
+        function setQuality(val) {
+            qualityRange.value = val;
+            qualityVal.innerText = val;
+        }
+
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        function handleFiles(files) {
+            const fileArray = Array.from(files);
+            if(fileArray.length > 0) batchActions.style.display = 'block';
+            
+            fileArray.forEach(file => {
+                if (!file.type.match('image.*')) return;
+                
+                const fileId = Math.random().toString(36).substr(2, 9);
+                const reader = new FileReader();
+                
+                reader.onload = (e) => {
+                    const item = {
+                        id: fileId,
+                        originalName: file.name,
+                        originalSize: file.size,
+                        originalSrc: e.target.result,
+                        file: file
+                    };
+                    queue.push(item);
+                    renderFileItem(item);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderFileItem(item) {
+            const html = `
+                <div class="file-item" id="item-${item.id}">
+                    <img src="${item.originalSrc}" class="file-preview" alt="preview">
+                    <div class="file-info">
+                        <div class="file-name">${item.originalName}</div>
+                        <div class="file-meta">Original: ${formatBytes(item.originalSize)}</div>
+                    </div>
+                    <div class="file-stats" id="stats-${item.id}">
+                        <span class="file-meta">Ready to compress</span>
+                    </div>
+                    <div id="action-${item.id}">
+                        <button class="btn-sm" onclick="processSingle('${item.id}')">Compress</button>
+                    </div>
+                </div>
+            `;
+            fileList.insertAdjacentHTML('beforeend', html);
+        }
+
+        async function processSingle(id) {
+            const item = queue.find(i => i.id === id);
+            if(!item) return;
+
+            const quality = qualityRange.value / 100;
+            const convertToWebp = webpToggle.checked;
+            
+            const actionArea = document.getElementById(`action-${id}`);
+            actionArea.innerHTML = `<span class="file-meta">Processing...</span>`;
+
+            try {
+                const result = await compressImage(item, quality, convertToWebp);
+                displayResult(id, result);
+            } catch (err) {
+                actionArea.innerHTML = `<span style="color:var(--danger)">Error</span>`;
+            }
+        }
+
+        async function processAll() {
+            const btns = fileList.querySelectorAll('button');
+            for(let btn of btns) {
+                btn.click();
+            }
+        }
+
+        function compressImage(item, quality, toWebp) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.src = item.originalSrc;
+                
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Maintain Aspect Ratio
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    // Determine format and filename
+                    let format = item.file.type;
+                    let extension = item.originalName.split('.').pop();
+                    
+                    if (toWebp) {
+                        format = 'image/webp';
+                        extension = 'webp';
+                    }
+
+                    const newDataUrl = canvas.toDataURL(format, quality);
+                    
+                    // Calculate size from DataURL
+                    const head = `data:${format};base64,`;
+                    const fileSizeInBytes = Math.round((newDataUrl.length - head.length) * 3 / 4);
+                    
+                    // Clean filename: name_compressed.ext
+                    const baseName = item.originalName.replace(/\.[^/.]+$/, "");
+                    const newFileName = `${baseName}_optipress.${extension}`;
+
+                    resolve({
+                        dataUrl: newDataUrl,
+                        size: fileSizeInBytes,
+                        name: newFileName,
+                        reduction: (((item.originalSize - fileSizeInBytes) / item.originalSize) * 100).toFixed(1)
+                    });
+                };
+            });
+        }
+
+        function displayResult(id, result) {
+            const statsArea = document.getElementById(`stats-${id}`);
+            const actionArea = document.getElementById(`action-${id}`);
+            
+            statsArea.innerHTML = `
+                <span class="file-meta">${formatBytes(result.size)}</span>
+                <span class="stat-badge">-${result.reduction}%</span>
+            `;
+            
+            actionArea.innerHTML = `
+                <a href="${result.dataUrl}" download="${result.name}" class="btn-download">Download</a>
+            `;
+        }
+    </script>
+</body>
+</html>
